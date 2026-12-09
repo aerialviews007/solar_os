@@ -3193,20 +3193,20 @@ capabilities = ["gfx", "expansion_spi", "expansion_gpio"]
 
 [packages.driver_display_qemu_rgb]
 label = "driver.display-qemu-rgb"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 expansion_drivers = ["solar_os_qemu_rgb_expansion_driver"]
 depends = ["driver_display_qemu_backend"]
 capabilities = ["qemu", "gfx"]
 
 [packages.driver_display_qemu_backend]
 label = "driver.display-qemu-backend"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 depends = ["service_expansion"]
 sources = [
   "board/solar_os_board_display_expansion.c",
   "services/solar_os_qemu_rgb_display.c",
 ]
-requires = ["esp_lcd", "espressif__esp_lcd_qemu_rgb", "u8g2"]
+requires = ["esp_lcd", "esp_lcd_qemu_rgb", "u8g2"]
 capabilities = ["qemu", "gfx"]
 
 [packages.driver_display_qemu_mono]
@@ -3218,15 +3218,15 @@ capabilities = ["qemu", "gfx"]
 
 [packages.driver_network_qemu_eth]
 label = "driver.network-qemu-eth"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 expansion_drivers = ["solar_os_qemu_eth_expansion_driver"]
-depends = ["service_expansion", "service_wifi"]
+depends = ["service_expansion", "service_net"]
 sources = [
   "services/solar_os_qemu_eth.c",
   "services/solar_os_qemu_eth_driver.c",
 ]
 requires = ["esp_eth", "esp_event", "esp_netif"]
-capabilities = ["qemu", "wifi"]
+capabilities = ["qemu"]
 
 [packages.driver_input_qemu]
 label = "driver.input-qemu"
@@ -3242,7 +3242,7 @@ capabilities = ["qemu", "display", "gfx"]
 
 [packages.driver_storage_qemu_host]
 label = "driver.storage-qemu-host"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 sources = ["services/solar_os_qemu_hostfs.c"]
 requires = ["vfs"]
 capabilities = ["qemu"]

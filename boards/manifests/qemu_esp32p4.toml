@@ -1,0 +1,166 @@
+schema = 1
+
+[board]
+id = "qemu_esp32p4"
+name = "QEMU ESP32-P4 (generic, Ethernet)"
+vendor = "Espressif"
+module = "QEMU esp32p4 machine"
+
+[target]
+mcu = "esp32p4"
+platformio_board = "esp32-p4"
+
+[build]
+# ESP32-P4 has no Wi-Fi/Bluetooth radio; QEMU networking runs over the
+# emulated OpenCores Ethernet MAC (qemu-eth, requires the "eth" capability).
+# QEMU's P4 UART0 carries the console; pins are cosmetic (IO mux is stubbed).
+drivers = [
+  "display_qemu_rgb",
+  "uart_esp_idf",
+  "i2c_esp_idf",
+  "spi_esp_idf",
+  "gpio_esp_idf",
+  "pwm_esp_idf",
+]
+capabilities = [
+  "qemu", "eth", "display",
+  "gfx", "uart", "i2c", "spi",
+  "key", "gpio", "pwm", "expansion_gpio", "expansion_i2c",
+  "expansion_spi", "expansion_uart", "expansion_pwm",
+]
+required_packages = ["driver_storage_qemu_host"]
+
+[defines]
+SOLAR_OS_BOARD_DISPLAY_CONTROLLER = '"QEMU-RGB"'
+SOLAR_OS_BOARD_DISPLAY_WIDTH = "480"
+SOLAR_OS_BOARD_DISPLAY_HEIGHT = "320"
+SOLAR_OS_BOARD_UART_PORT = "UART_NUM_0"
+SOLAR_OS_BOARD_PIN_UART_TX = "GPIO_NUM_37"
+SOLAR_OS_BOARD_PIN_UART_RX = "GPIO_NUM_38"
+SOLAR_OS_BOARD_PIN_KEY = "GPIO_NUM_35"
+SOLAR_OS_BOARD_KEY_ACTIVE_LEVEL = "0"
+SOLAR_OS_BOARD_KEY_PULL_UP = "1"
+SOLAR_OS_BOARD_KEY_PULL_DOWN = "0"
+SOLAR_OS_BOARD_I2C_PORT = "I2C_NUM_0"
+SOLAR_OS_BOARD_PIN_I2C_SDA = "GPIO_NUM_8"
+SOLAR_OS_BOARD_PIN_I2C_SCL = "GPIO_NUM_9"
+SOLAR_OS_BOARD_SPI_HOST = "SPI2_HOST"
+SOLAR_OS_BOARD_SPI_NAME = '"FSPI"'
+SOLAR_OS_BOARD_PIN_SPI_SCLK = "GPIO_NUM_12"
+SOLAR_OS_BOARD_PIN_SPI_MISO = "GPIO_NUM_13"
+SOLAR_OS_BOARD_PIN_SPI_MOSI = "GPIO_NUM_11"
+SOLAR_OS_BOARD_SPI_MAX_TRANSFER_SZ = "4096"
+
+[runtime]
+spi_hosts = ["SPI3_HOST"]
+uart_ports = ["UART_NUM_1", "UART_NUM_2"]
+
+[[buses]]
+name = "i2c0"
+protocol = "i2c"
+sharing = "shared"
+port = "I2C_NUM_0"
+sda = 8
+scl = 9
+speed_hz = "SOLAR_OS_BUS_I2C_DEFAULT_SPEED_HZ"
+
+[[buses]]
+name = "spi0"
+protocol = "spi"
+sharing = "shared"
+host = "SPI2_HOST"
+sclk = 12
+miso = 13
+mosi = 11
+cs = [4, 10, 5, 6, 7]
+max_transfer_size = 4096
+
+[[buses]]
+name = "uart0"
+protocol = "uart"
+sharing = "exclusive"
+port = "UART_NUM_0"
+tx = 37
+rx = 38
+baud_rate = "SOLAR_OS_BUS_UART_DEFAULT_BAUD_RATE"
+
+[[pins]]
+gpio = 4
+policy = "free"
+role = "expansion / SPI CS"
+expansion = true
+pwm = true
+[[pins]]
+gpio = 5
+policy = "free"
+role = "expansion / SPI CS"
+expansion = true
+pwm = true
+[[pins]]
+gpio = 6
+policy = "free"
+role = "expansion / SPI CS"
+expansion = true
+pwm = true
+[[pins]]
+gpio = 7
+policy = "free"
+role = "expansion / SPI CS"
+expansion = true
+pwm = true
+[[pins]]
+gpio = 8
+policy = "fixed"
+role = "I2C SDA"
+expansion = true
+[[pins]]
+gpio = 9
+policy = "fixed"
+role = "I2C SCL"
+expansion = true
+[[pins]]
+gpio = 10
+policy = "free"
+role = "expansion / SPI CS"
+expansion = true
+pwm = true
+[[pins]]
+gpio = 11
+policy = "fixed"
+role = "SPI MOSI"
+expansion = true
+[[pins]]
+gpio = 12
+policy = "fixed"
+role = "SPI SCK"
+expansion = true
+[[pins]]
+gpio = 13
+policy = "fixed"
+role = "SPI MISO"
+expansion = true
+[[pins]]
+gpio = 35
+policy = "fixed"
+role = "BOOT/download / KEY"
+expansion = true
+[[pins]]
+gpio = 37
+policy = "fixed"
+role = "UART TX"
+expansion = true
+[[pins]]
+gpio = 38
+policy = "fixed"
+role = "UART RX"
+expansion = true
+
+[[devices]]
+driver = "qemu-eth"
+name = "eth0"
+bindings = {}
+
+[[devices]]
+name = "display0"
+driver = "qemu-rgb"
+[devices.bindings]
