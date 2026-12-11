@@ -2901,6 +2901,56 @@ hint = "0|1"
 min = 0
 max = 1
 
+[drivers.st7703]
+summary = "ST7703 720x720 MIPI-DSI color display"
+package = "driver_display_st7703"
+targets = ["esp32p4"]
+capabilities = ["expansion_gpio", "psram"]
+early = true
+default_name = "display0"
+board_driver = "display_st7703"
+board_capabilities = ["display", "gfx", "display_brightness"]
+board_defines = { SOLAR_OS_BOARD_DISPLAY_CONTROLLER = '"ST7703"', SOLAR_OS_BOARD_DISPLAY_CONTROLLER_ST7703 = "1", SOLAR_OS_BOARD_DISPLAY_DRIVER_NAME = '"st7703"' }
+
+[[drivers.st7703.display_profiles]]
+name = "720x720"
+label = "720x720 RGB565 (OSPTek YDP400 ST7703I)"
+width = 720
+height = 720
+default = true
+
+[[drivers.st7703.bindings]]
+key = "reset"
+kind = "gpio"
+hint = "gpio"
+required = true
+
+[[drivers.st7703.bindings]]
+key = "bl"
+kind = "gpio"
+hint = "gpio"
+
+[[drivers.st7703.bindings]]
+key = "rotation"
+kind = "parameter"
+hint = "0..3"
+min = 0
+max = 3
+
+[[drivers.st7703.bindings]]
+key = "active"
+kind = "parameter"
+hint = "0|1"
+min = 0
+max = 1
+
+[[drivers.st7703.bindings]]
+key = "ldo"
+kind = "parameter"
+hint = "1..3"
+min = 1
+max = 3
+
 [drivers.xpt2046]
 summary = "SPI resistive touch controller"
 package = "driver_xpt2046"
@@ -3001,7 +3051,7 @@ max = 3
 [drivers.gt911]
 summary = "capacitive touch"
 package = "driver_gt911"
-targets = ["esp32", "esp32s3"]
+targets = ["esp32", "esp32s3", "esp32p4"]
 capabilities = ["expansion_i2c", "expansion_gpio", "gfx"]
 board_capabilities = ["pointer"]
 board_driver = "pointer_gt911"

@@ -1,0 +1,35 @@
+# OSPTek ESP32P4C5 core module on the V1.5 carrier (real hardware).
+# Silicon/flash/PSRAM facts follow the BMDS port of this exact module
+# (bmds components/bmds_board/boards/osptek_esp32p4c5 + its built sdkconfig):
+# P4 v3.x die, 16 MB Boya NOR (JEDEC C8 40 18), 32 MB in-package hex PSRAM.
+
+# v3.x silicon: do not build the v1.x compatibility image.
+# CONFIG_ESP32P4_SELECTS_REV_LESS_V3 is not set
+CONFIG_ESP32P4_REV_MIN_301=y
+
+# The P4 has no Bluetooth controller: the shared sdkconfig.defaults re-arms
+# CONFIG_BT_ENABLED for the Xtensa boards and P4's bt headers are absent, so
+# anything that includes esp_bt.h under that guard fails to compile here.
+# CONFIG_BT_ENABLED is not set
+
+# 16 MB flash; the factory bootloader runs it QIO, the Boya vendor driver must
+# be linked in for the app driver to know the chip.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPI_FLASH_SUPPORT_BOYA_CHIP=y
+
+# 32 MB hex PSRAM at 250 MHz (v3.x ceiling). The MIPI-DSI DPI panel frame
+# buffer is allocated from PSRAM: no panel without this.
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_SPEED_250M=y
+CONFIG_SPIRAM_MEMTEST=n
+
+# Console: UART0 through the J7 debug header (CH343P), like BMDS. The QIO
+# bootloader at DEBUG log level overflows the boot gap on this layout (esp-gbx
+# finding), so WARN.
+CONFIG_ESP_CONSOLE_UART_CUSTOM=y
+CONFIG_ESP_CONSOLE_UART_NUM=0
+CONFIG_ESP_CONSOLE_UART_TX_GPIO=37
+CONFIG_ESP_CONSOLE_UART_RX_GPIO=38
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_BOOTLOADER_LOG_LEVEL_WARN=y

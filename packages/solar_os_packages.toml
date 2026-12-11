@@ -915,6 +915,11 @@ label = "SPD2010 QSPI color display"
 category = "Expansion hardware"
 members = ["driver_display_spd2010"]
 
+[groups.st7703]
+label = "ST7703 MIPI-DSI color display"
+category = "Expansion hardware"
+members = ["driver_display_st7703"]
+
 [groups.spd2010_touch]
 label = "SPD2010 capacitive touch"
 category = "Expansion hardware"
@@ -3150,6 +3155,15 @@ sources = ["board/solar_os_board_display_expansion.c", "drivers/spd2010.c", "dri
 requires = ["esp_driver_gpio", "esp_driver_spi", "esp_lcd_spd2010", "u8g2"]
 capabilities = ["gfx", "psram", "expansion_gpio"]
 
+[packages.driver_display_st7703]
+label = "driver.display-st7703"
+targets = ["esp32p4"]
+expansion_drivers = ["solar_os_st7703_expansion_driver"]
+depends = ["service_expansion", "service_resources"]
+sources = ["board/solar_os_board_display_expansion.c", "drivers/st7703.c", "drivers/solar_os_rgb_panel_buffer.c", "services/solar_os_st7703_display.c"]
+requires = ["esp_driver_gpio", "esp_lcd", "esp_lcd_st7703", "esp_hw_support", "u8g2"]
+capabilities = ["gfx", "psram", "expansion_gpio"]
+
 [packages.driver_display_cvbs_pal]
 label = "driver.display-cvbs-pal"
 targets = ["esp32"]
@@ -3273,7 +3287,7 @@ capabilities = ["i2c", "gpio"]
 
 [packages.driver_gt911]
 label = "driver.gt911"
-targets = ["esp32", "esp32s3"]
+targets = ["esp32", "esp32s3", "esp32p4"]
 expansion_drivers = ["solar_os_gt911_expansion_driver"]
 depends = ["service_expansion"]
 sources = [
