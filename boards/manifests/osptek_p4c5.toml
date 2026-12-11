@@ -3,11 +3,11 @@ schema = 1
 # OSPTek "ESP32P4 module base board" (V1.5 carrier) + ESP32P4C5 core module —
 # real hardware profile.
 #
-# Deliberately minimal: SolarOS on ESP32-P4 has no MIPI-DSI display driver in
-# the catalog and the carrier's radio is an ESP32-C5 esp-hosted slave behind
-# SDIO, which the P4 net stack does not drive. So this board currently builds
-# headless: console, I2C, SPI, GPIO/PWM expansion. The QEMU bring-up profile
-# (osptek_p4c5_qemu) carries the emulated panel + Ethernet.
+# Deliberately radio-less: the carrier's radio is an ESP32-C5 esp-hosted slave
+# behind SDIO, which the P4 net stack does not drive. The MIPI-DSI panel path
+# (ST7703 4.0" 720x720 on J3 + GT911 touch) is driven by the st7703/gt911
+# drivers. The QEMU bring-up profile (osptek_p4c5_qemu) carries the emulated
+# panel + Ethernet instead (the emulator has no DSI model).
 #
 # Pin facts: BMDS port of the same carrier (bmds docs/boards/osptek-esp32p4c5.md,
 # V1.5 carrier sheet + esp-gbx bring-up). (unverified) items are not closed
@@ -24,22 +24,34 @@ mcu = "esp32p4"
 platformio_board = "esp32-p4"
 
 [build]
-# Headless until the P4 display (ST7102 4.3" adapter / TC358762 on the RPi
-# connector J6) and the C5 esp-hosted link have drivers.
+# Panel: OSPTek 4.0" 720x720 (Sitronix ST7703I, 2-lane MIPI-DSI) on the front
+# 30-pin J3; GT911 touch on the shared I2C. (unverified) which panel module our
+# unit shipped with — the 4.3" 480x800 ST7102 adapter has no driver yet.
 drivers = [
   "uart_esp_idf",
   "i2c_esp_idf",
   "spi_esp_idf",
   "gpio_esp_idf",
   "pwm_esp_idf",
+  "display_st7703",
+  "pointer_gt911",
 ]
 capabilities = [
   "uart", "i2c", "spi",
   "key", "gpio", "pwm", "expansion_gpio", "expansion_i2c",
   "expansion_spi", "expansion_uart", "expansion_pwm",
+  "psram", "display", "gfx", "display_brightness", "pointer",
 ]
+psram_bytes = 33554432
 
 [defines]
+# Panel geometry (matches the st7703 driver's compiled 720x720 DPI profile).
+SOLAR_OS_BOARD_DISPLAY_CONTROLLER = '"ST7703"'
+SOLAR_OS_BOARD_DISPLAY_WIDTH = "720"
+SOLAR_OS_BOARD_DISPLAY_HEIGHT = "720"
+SOLAR_OS_BOARD_DISPLAY_NATIVE_WIDTH = "720"
+SOLAR_OS_BOARD_DISPLAY_NATIVE_HEIGHT = "720"
+SOLAR_OS_BOARD_DISPLAY_U8G2_ROTATION = "U8G2_R0"
 # Console: carrier J7 3-pin header (S1 towards the P4), P4 UART0, 460800 in
 # the vendor examples.
 SOLAR_OS_BOARD_UART_PORT = "UART_NUM_0"
@@ -49,8 +61,9 @@ SOLAR_OS_BOARD_PIN_KEY = "GPIO_NUM_35"
 SOLAR_OS_BOARD_KEY_ACTIVE_LEVEL = "0"
 SOLAR_OS_BOARD_KEY_PULL_UP = "1"
 SOLAR_OS_BOARD_KEY_PULL_DOWN = "0"
-# Shared I2C on the rear 15-pin J6 DSI FPC (also where the panel bridge,
-# its sequencer MCU and the touch controller answer).
+# Shared I2C on the rear 15-pin J6 "RPi-compatible" DSI FPC: native-MIPI panels
+# only (no TC358762 bridge anywhere on this carrier); the J3 4.0" module's GT911
+# touch answers on this bus.
 SOLAR_OS_BOARD_I2C_PORT = "I2C_NUM_0"
 SOLAR_OS_BOARD_PIN_I2C_SDA = "GPIO_NUM_7"
 SOLAR_OS_BOARD_PIN_I2C_SCL = "GPIO_NUM_8"
@@ -83,7 +96,7 @@ host = "SPI2_HOST"
 sclk = 12
 miso = 13
 mosi = 11
-cs = [4, 10, 5, 6, 7]
+cs = [4, 10]
 max_transfer_size = 4096
 
 [[buses]]
@@ -95,24 +108,35 @@ tx = 37
 rx = 38
 baud_rate = "SOLAR_OS_BUS_UART_DEFAULT_BAUD_RATE"
 
+# OSPTek 4.0" 720x720 ST7703I module on the front 30-pin J3. Backlight is the
+# SY7200 boost EN (digital only); LDO chan 3 feeds the MIPI-DSI PHY at 2.5 V.
+[[devices]]
+driver = "st7703"
+name = "display0"
+bindings = { reset = 5, bl = 20, ldo = 3 }
+
+# GT911 capacitive touch of the same module, on the shared J6 bus. TP_INT/TP_RST
+# reach the module through 0-ohm links (esp-gbx GPIO table). (unverified) on our
+# unit.
+[[devices]]
+driver = "gt911"
+name = "touch0"
+bindings = { i2c = "i2c0", addr = 0x5d, alt_addr = 0x14, irq = 21, reset = 6, rotation = 0 }
+
 [[pins]]
 gpio = 4
 policy = "free"
-role = "expansion / SPI CS"
+role = "expansion / SPI CS (also LCD_TE of the J3 module, unused)"
 expansion = true
 pwm = true
 [[pins]]
 gpio = 5
-policy = "free"
-role = "expansion / SPI CS"
-expansion = true
-pwm = true
+policy = "fixed"
+role = "LCD RST (display0)"
 [[pins]]
 gpio = 6
-policy = "free"
-role = "expansion / SPI CS"
-expansion = true
-pwm = true
+policy = "fixed"
+role = "TP RST (touch0)"
 [[pins]]
 gpio = 7
 policy = "fixed"
@@ -168,6 +192,14 @@ role = "C5 esp-hosted SDIO CLK (no driver)"
 gpio = 19
 policy = "fixed"
 role = "C5 esp-hosted SDIO CMD (no driver)"
+[[pins]]
+gpio = 20
+policy = "fixed"
+role = "LCD backlight EN (SY7200 boost, display0)"
+[[pins]]
+gpio = 21
+policy = "fixed"
+role = "TP_INT (touch0 wake IRQ)"
 [[pins]]
 gpio = 22
 policy = "free"
