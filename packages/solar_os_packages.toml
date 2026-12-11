@@ -1434,6 +1434,9 @@ sources = [
 ]
 requires = ["esp_wifi", "nvs_flash"]
 capabilities = ["wifi"]
+# ESP-NOW lives in the native Wi-Fi core only: esp_wifi_remote (the C5 esp-hosted
+# path on esp32p4) does not forward esp_now_*, so keep it on radio-native targets.
+targets = ["esp32", "esp32s3"]
 
 [packages.service_net]
 label = "network.base"
@@ -4105,6 +4108,8 @@ label = "job.espnow-link"
 depends = ["service_espnow", "service_inbox", "service_link"]
 sources = ["jobs/solar_os_espnow_link_job.c"]
 capabilities = ["wifi"]
+# follows service_espnow: native Wi-Fi core only (no esp_now RPC over esp-hosted)
+targets = ["esp32", "esp32s3"]
 
 [packages.job_meshcore]
 label = "job.meshcore"

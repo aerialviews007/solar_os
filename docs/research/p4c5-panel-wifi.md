@@ -113,15 +113,18 @@ Primary source is the vendor panel repo (GitHub org renamed its display repos to
 - QEMU-side caveat only: the older wireless-tag WTDKP4C5-S1 wiki (same P4+C5 concept,
   different board) pins esp_wifi_remote 0.14.2 / esp_hosted 2.0.13 — superseded numbers.
 
-## 6. Implications for the SolarOS carrier profile (suggested, not implemented here)
+## 6. Implications for the SolarOS carrier profile (implemented 2026-12-11)
 
-- Display path exists upstream now: `espressif/esp_lcd_st7703` (2-lane DSI, DPI config macros)
-  + OSPTek's `ST7703_BOE3.95` init list + backlight GPIO20 + LDO3/2500 mV; touch =
-  esp_lcd_touch_gt911 on the shared GPIO7/8 I2C. Only if the fitted panel is the 4" ST7703
-  family — first confirm the panel part on our unit.
-- C5 path: flash vendor C5 image (ESP-Hosted 2.12.9) then host side esp_hosted 2.12.x +
-  esp_wifi_remote, SDIO slot 1 on GPIO14–19/reset 54 — verify pins against our unit.
-- Fix the manifest's "TC358762 on J6" comment (§1).
+- Display path: done (st7703 + gt911 drivers, see boards/manifests/osptek_p4c5.toml).
+- C5 path: **implemented** — vendored components/esp_hosted 2.12.9 + components/esp_wifi_remote
+  1.6.1 (UPSTREAM.md files have provenance), `wifi` capability on the osptek_p4c5 board, hosted
+  SDIO slot-1 defaults (D0-3 14-17, CLK 18, CMD 19, RESET 54) already match the module,
+  `CONFIG_SLAVE_IDF_TARGET_ESP32C5=y` in sdkconfig.defaults.osptek_p4c5. service_espnow +
+  job_espnow_link target-gated to esp32/esp32s3 (esp_wifi_remote does not forward esp_now_*).
+  Host build verified; **runtime not yet verified on our unit** — needs the board connected
+  (and if the C5 lacks the vendor image: S1->C5, flash
+  firmware/ESP32-C5_ESP-Hosted_v2.12.9_merged_0x0.bin at 0x0).
+- Fix the manifest's "TC358762 on J6" comment (§1). — done.
 
 ## Sources
 
