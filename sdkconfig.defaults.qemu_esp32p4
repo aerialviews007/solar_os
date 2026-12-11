@@ -31,6 +31,11 @@ CONFIG_LWIP_PPP_NOTIFY_PHASE_SUPPORT=y
 CONFIG_LWIP_PPP_PAP_SUPPORT=y
 CONFIG_LWIP_PPP_CHAP_SUPPORT=y
 CONFIG_LWIP_PPP_SERVER_SUPPORT=y
+# job.pppd's downstream NAPT refuses VJ header compression
+# (src/jobs/solar_os_pppd_job.c: "#error job.pppd downstream NAPT requires PPP
+# VJ header compression to be disabled"). The root sdkconfig.defaults leaves it
+# unset, but re-arming PPP_SUPPORT here makes Kconfig re-derive its default of y.
+# CONFIG_LWIP_PPP_VJ_HEADER_COMPRESSION is not set
 CONFIG_LWIP_ENABLE_LCP_ECHO=y
 CONFIG_LWIP_LCP_ECHOINTERVAL=10
 CONFIG_LWIP_LCP_MAXECHOFAILS=3
