@@ -3,7 +3,7 @@
 set -uo pipefail
 pkill -9 -f "patched-p4/bin/qemu-syste[m]" 2>/dev/null || true
 sleep 1
-ROOT=/home/elliot/.hermes/cache/scratch/solar_os
+ROOT=${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}
 python3 - <<'EOF' &
 import socket, time
 s = None

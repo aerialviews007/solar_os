@@ -3,8 +3,9 @@
 convert the PPM to PNG, serve it over HTTP with auto-refresh. No guest access needed."""
 import http.server, os, socket, struct, subprocess, sys, threading, time, zlib
 
-MON = "/home/elliot/.hermes/cache/scratch/solar_os/.pio/build/qemu_esp32s3_mono/qemu-mon.sock"
-PPM = "/home/elliot/.hermes/cache/scratch/webfb.ppm"
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MON = os.path.join(ROOT, ".pio", "build", "qemu_esp32s3_mono", "qemu-mon.sock")
+PPM = os.path.join(ROOT, "tools-run", "webfb-s3.ppm")
 PORT = 18081
 STATE = {"png": None, "when": 0.0, "err": ""}
 

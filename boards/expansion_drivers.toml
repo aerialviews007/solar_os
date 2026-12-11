@@ -2662,7 +2662,7 @@ default_name = "audio0"
 keyboard = true
 summary = "QEMU virtual keyboard, touch, and mouse"
 package = "driver_input_qemu"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 capabilities = ["qemu", "display", "gfx"]
 default_name = "input0"
 

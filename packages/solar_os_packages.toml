@@ -3233,7 +3233,7 @@ capabilities = ["qemu"]
 
 [packages.driver_input_qemu]
 label = "driver.input-qemu"
-targets = ["esp32s3"]
+targets = ["esp32s3", "esp32p4"]
 expansion_drivers = ["solar_os_qemu_input_expansion_driver"]
 depends = ["service_expansion"]
 sources = [

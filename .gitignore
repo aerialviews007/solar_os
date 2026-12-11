@@ -142,4 +142,6 @@ tools-run/*.log
 tools-run/*.bin
 tools-run/*.fat
 tools-run/*capture*.txt
+tools-run/*.ppm
+tools-run/*-frame.png
 tools-run/qemu-storage-p4/
