@@ -48,6 +48,7 @@ typedef uint64_t solar_os_board_capability_t;
 #define SOLAR_OS_BOARD_CAP_POINTER (1ULL << 34)
 #define SOLAR_OS_BOARD_CAP_STREAMING_DISPLAY (1ULL << 35)
 #define SOLAR_OS_BOARD_CAP_CAMERA (1ULL << 36)
+#define SOLAR_OS_BOARD_CAP_ETH (1ULL << 39)
 #define SOLAR_OS_BOARD_CAP_USB_HOST (1ULL << 37)
 #define SOLAR_OS_BOARD_CAP_QEMU (1ULL << 38)
 

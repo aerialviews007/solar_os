@@ -151,3 +151,16 @@ usb_hal_isr.lf
 edit.state
 usb_hal_isr.lf
 tests/host/files_paths_test
+
+# local QEMU source/build trees (built per-target, never committed)
+qemu-src/
+qemu-src-p4/
+qemu-build/
+qemu-build-p4/
+
+# QEMU run/capture artifacts
+tools-run/*.log
+tools-run/*.bin
+tools-run/*.fat
+tools-run/*capture*.txt
+tools-run/qemu-storage-p4/
