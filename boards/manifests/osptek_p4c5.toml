@@ -3,11 +3,13 @@ schema = 1
 # OSPTek "ESP32P4 module base board" (V1.5 carrier) + ESP32P4C5 core module —
 # real hardware profile.
 #
-# Deliberately radio-less: the carrier's radio is an ESP32-C5 esp-hosted slave
-# behind SDIO, which the P4 net stack does not drive. The MIPI-DSI panel path
-# (ST7703 4.0" 720x720 on J3 + GT911 touch) is driven by the st7703/gt911
-# drivers. The QEMU bring-up profile (osptek_p4c5_qemu) carries the emulated
-# panel + Ethernet instead (the emulator has no DSI model).
+# Radio: the carrier's Wi-Fi is an ESP32-C5 esp-hosted slave behind SDIO
+# (module-internal: D0-3 14-17, CLK 18, CMD 19, reset 54). The P4 side runs
+# vendored esp_hosted 2.12.9 + esp_wifi_remote 1.6.1 (components/), which serve
+# the esp_wifi_* API by RPC to the C5's pre-flashed slave FW (v2.12.9). The
+# MIPI-DSI panel path (ST7703 4.0" 720x720 on J3 + GT911 touch) is driven by the
+# st7703/gt911 drivers. The QEMU bring-up profile (osptek_p4c5_qemu) carries the
+# emulated panel + Ethernet instead (the emulator has no DSI model, no C5).
 #
 # Pin facts: BMDS port of the same carrier (bmds docs/boards/osptek-esp32p4c5.md,
 # V1.5 carrier sheet + esp-gbx bring-up). (unverified) items are not closed
@@ -37,7 +39,7 @@ drivers = [
   "pointer_gt911",
 ]
 capabilities = [
-  "uart", "i2c", "spi",
+  "uart", "i2c", "spi", "wifi",
   "key", "gpio", "pwm", "expansion_gpio", "expansion_i2c",
   "expansion_spi", "expansion_uart", "expansion_pwm",
   "psram", "display", "gfx", "display_brightness", "pointer",
@@ -171,27 +173,27 @@ expansion = true
 [[pins]]
 gpio = 14
 policy = "fixed"
-role = "C5 esp-hosted SDIO D0 (no driver)"
+role = "C5 esp-hosted SDIO D0 (esp_hosted)"
 [[pins]]
 gpio = 15
 policy = "fixed"
-role = "C5 esp-hosted SDIO D1 (no driver)"
+role = "C5 esp-hosted SDIO D1 (esp_hosted)"
 [[pins]]
 gpio = 16
 policy = "fixed"
-role = "C5 esp-hosted SDIO D2 (no driver)"
+role = "C5 esp-hosted SDIO D2 (esp_hosted)"
 [[pins]]
 gpio = 17
 policy = "fixed"
-role = "C5 esp-hosted SDIO D3 (no driver)"
+role = "C5 esp-hosted SDIO D3 (esp_hosted)"
 [[pins]]
 gpio = 18
 policy = "fixed"
-role = "C5 esp-hosted SDIO CLK (no driver)"
+role = "C5 esp-hosted SDIO CLK (esp_hosted)"
 [[pins]]
 gpio = 19
 policy = "fixed"
-role = "C5 esp-hosted SDIO CMD (no driver)"
+role = "C5 esp-hosted SDIO CMD (esp_hosted)"
 [[pins]]
 gpio = 20
 policy = "fixed"
@@ -229,4 +231,4 @@ expansion = true
 [[pins]]
 gpio = 54
 policy = "fixed"
-role = "C5 module reset (no driver)"
+role = "C5 module reset (esp_hosted slave RST)"

@@ -24,6 +24,23 @@ CONFIG_SPIRAM_MODE_HEX=y
 CONFIG_SPIRAM_SPEED_250M=y
 CONFIG_SPIRAM_MEMTEST=n
 
+# ---- Wi-Fi via the module's ESP32-C5 (esp-hosted over SDIO) ----
+# The C5 runs OSPTek's prebuilt esp-hosted slave FW (v2.12.9, flashed at 0x0).
+# Vendored components/esp_hosted 2.12.9 + esp_wifi_remote 1.6.1 turn the whole
+# esp_wifi_* API into RPCs to that slave (the P4 itself has no radio). Version
+# pinning is deliberate: host and slave esp-hosted protocol must match.
+CONFIG_ESP_WIFI_REMOTE_ENABLED=y
+CONFIG_ESP_WIFI_REMOTE_LIBRARY_HOSTED=y
+CONFIG_SLAVE_IDF_TARGET_ESP32C5=y
+CONFIG_ESP_HOSTED_ENABLED=y
+CONFIG_ESP_HOSTED_CP_TARGET_ESP32C5=y
+# Transport SDIO is the default for P4 host + C5 slave. Slot 1 (GPIO matrix)
+# defaults for IDF_TARGET_ESP32P4 are exactly this module's internal wiring:
+# D0-D3 14-17, CLK 18, CMD 19, RESET 54. Slot 0 (IOMUX 39-44) is the carrier's
+# SD card socket — never switch hosted to it.
+CONFIG_ESP_HOSTED_SDIO_HOST_INTERFACE=y
+CONFIG_ESP_HOSTED_SDIO_CLOCK_FREQ_KHZ=40000
+
 # Console: UART0 through the J7 debug header (CH343P), like BMDS. The QIO
 # bootloader at DEBUG log level overflows the boot gap on this layout (esp-gbx
 # finding), so WARN.
