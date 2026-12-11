@@ -1433,7 +1433,10 @@ capabilities = ["wifi"]
 [packages.service_net]
 label = "network.base"
 depends = ["service_network"]
-sources = ["services/solar_os_net.c"]
+sources = [
+  "services/solar_os_net.c",
+  "services/solar_os_wifi_status_fallback.c",
+]
 requires = ["lwip"]
 
 [packages.service_osc]

@@ -712,7 +712,7 @@ static const shell_command_t shell_builtin_commands[] = {
 #if SOLAR_OS_PACKAGE_SERVICE_MQTT
     {"mqtt", "MQTT client", solar_os_shell_cmd_mqtt},
 #endif
-#if SOLAR_OS_PACKAGE_SERVICE_NET
+#if SOLAR_OS_PACKAGE_SERVICE_NET && SOLAR_OS_PACKAGE_SERVICE_WIFI
     {"ping", "send ICMP echo requests", solar_os_shell_cmd_ping},
     {"netscan", "scan TCP ports", solar_os_shell_cmd_netscan},
 #endif
@@ -804,7 +804,7 @@ static const shell_command_t shell_builtin_commands[] = {
     {"date", "read or set local date", solar_os_shell_cmd_date},
     {"time", "read or set local time", solar_os_shell_cmd_time},
 #endif
-#if SOLAR_OS_PACKAGE_SERVICE_NET
+#if SOLAR_OS_PACKAGE_SERVICE_NET && SOLAR_OS_PACKAGE_SERVICE_WIFI
     {"ntp", "sync RTC from network time", solar_os_shell_cmd_ntp},
 #endif
 #if SOLAR_OS_PACKAGE_SERVICE_OTA

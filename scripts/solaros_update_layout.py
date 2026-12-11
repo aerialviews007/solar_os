@@ -36,6 +36,8 @@ _LAYOUTS = {
     16 * MIB: (
         UpdateLayout("ota", "OTA updates", "two 7 MiB application slots",
                      "partitions.csv", 0x700000, True),
+        UpdateLayout("ota", "OTA updates", "two 7 MiB application slots (ESP32-P4: bootloader at 0x2000, table at 0xa000)",
+                     "partitions_qemu_p4.csv", 0x700000, True),
         UpdateLayout("single", "Serial updates", "one 14 MiB application slot",
                      "partitions_16mb_single.csv", 0xE00000, False),
     ),
@@ -85,7 +87,11 @@ def select_layout(configured_partition: str,
         raise ValueError(
             f"unsupported SolarOS update layout {key!r}; expected 'ota' or 'single'"
         )
-    result = next((layout for layout in layouts if layout.key == key), None)
+    result = next((layout for layout in layouts
+                   if layout.key == key and layout.partition_file == partition_name),
+                  None)
+    if result is None:
+        result = next((layout for layout in layouts if layout.key == key), None)
     if result is None:
         raise ValueError(
             f"SolarOS {key} layout is not available with {partition_name}"
