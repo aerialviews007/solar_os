@@ -1,6 +1,10 @@
 # QEMU ESP32-P4 machine: dual RISC-V HP cores, 16 MB flash, 32 MB in-package
 # PSRAM window, OpenCores Ethernet at the EMAC address. No Wi-Fi/BT radio.
 CONFIG_IDF_TARGET="esp32p4"
+# IDF 6.x made picolibc the esp32p4 default; the repo pins newlib in
+# sdkconfig.defaults, which this standalone file otherwise skips. picolibc's
+# sys/types.h declares off64_t and breaks libgit2's posix.h typedef.
+CONFIG_LIBC_NEWLIB=y
 CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
 CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
