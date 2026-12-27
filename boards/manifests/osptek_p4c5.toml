@@ -5,8 +5,9 @@ schema = 1
 #
 # Radio: the carrier's Wi-Fi is an ESP32-C5 esp-hosted slave behind SDIO
 # (module-internal: D0-3 14-17, CLK 18, CMD 19, reset 54). The P4 side runs
-# vendored esp_hosted 2.12.9 + esp_wifi_remote 1.6.1 (components/), which serve
-# the esp_wifi_* API by RPC to the C5's pre-flashed slave FW (v2.12.9). The
+# vendored esp_hosted 3.1.0 (thirdparty/), with IDF 6.1.1's in-tree esp_wifi
+# remote serving the esp_wifi_* API by RPC to the C5 slave FW (factory 2.12.9 is
+# back-compatible with a 3.x host; reflash the C5 for an exact 3.1.0 pair). The
 # display is the official Raspberry Pi 7" 800x480 touch display on the rear
 # J6 DSI FPC: an on-board TC358762 DSI-DPI bridge (register init over DSI
 # generic writes) plus an ATTINY at I2C 0x45 for power/backlight, and an

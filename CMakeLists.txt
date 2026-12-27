@@ -62,6 +62,15 @@ if(IDF_VERSION_MAJOR GREATER_EQUAL 6)
     set(ENV{SOLAR_OS_LIBSSH2_SOURCE_DIR} "${solar_os_libssh2_source_SOURCE_DIR}")
 endif()
 idf_build_set_property(COMPILE_DEFINITIONS "MEMP_NUM_PPP_PCB=2" APPEND)
+# esp-hosted 3.1.0 lives in thirdparty/ (NOT components/): PlatformIO's project
+# component scanner glob-compiles components/ with plain flags, which silently
+# empties every macro-guarded 3.x translation unit (they rely on a per-target
+# -include eh_host_port_master_config.h from the component's own CMake graph).
+# Register it for the IDF-CMake side only, on the board that uses it; do NOT
+# pass EXTRA_COMPONENT_DIRS via cmake_extra_args - it clobbers the platform's.
+if(DEFINED SOLAR_OS_BOARD AND SOLAR_OS_BOARD STREQUAL "osptek_p4c5")
+    list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/thirdparty/esp_hosted")
+endif()
 project(solar_os)
 get_property(solar_os_lwip_routing GLOBAL PROPERTY SOLAR_OS_LWIP_ROUTING)
 if(solar_os_lwip_routing)

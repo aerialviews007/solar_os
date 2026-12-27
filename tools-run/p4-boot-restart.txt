@@ -1,0 +1,81 @@
+ESP-ROM:esp32p4-eco5-20250430
+Build:Apr 30 2025
+rst:0x1 (POWERON),boot:0x30f (SPI_FAST_FLASH_BOOT)
+SPI mode:DIO, clock div:1
+load:0x4ffb60d0,len:0x15e8
+load:0x4ffac2c0,len:0x103c
+load:0x4ffaefc0,len:0x3638
+entry 0x4ffac2c0
+I (40) boot: ESP-IDF 5.5.5 2nd stage bootloader
+I (41) boot: compile time Dec 11 2026 08:29:31
+I (41) boot: Multicore bootloader
+I (51) boot: chip revision: v3.1
+I (51) boot: efuse block revision: v0.0
+I (52) boot.esp32p4: SPI Speed      : 80MHz
+I (53) boot.esp32p4: SPI Mode       : SLOW READ
+I (53) boot.esp32p4: SPI Flash Size : 16MB
+I (55) boot: Enabling RNG early entropy source...
+I (60) boot: Partition Table:
+I (60) boot: ## Label            Usage          Type ST Offset   Length
+I (61) boot:  0 nvs              WiFi data        01 02 0000b000 00004000
+I (62) boot:  1 otadata          OTA data         01 00 0000f000 00002000
+I (62) boot:  2 phy_init         RF data          01 01 00011000 00001000
+I (63) boot:  3 ota_0            OTA app          00 10 00020000 00700000
+I (64) boot:  4 ota_1            OTA app          00 11 00720000 00700000
+I (64) boot:  5 flash            Unknown data     01 81 00e30000 001d0000
+I (72) boot: End of partition table
+I (79) boot: No factory image, trying OTA 0
+I (81) esp_image: segment 0: paddr=00020020 vaddr=40190020 size=8ee8ch (585356) map
+I (210) esp_image: segment 1: paddr=000aeeb4 vaddr=30100000 size=00b4ch (  2892) load
+I (221) esp_image: segment 2: paddr=000afa08 vaddr=30100b50 size=00070h (   112) load
+I (232) esp_image: segment 3: paddr=000afa80 vaddr=4ff20000 size=00598h (  1432) load
+I (248) esp_image: segment 4: paddr=000b0020 vaddr=40000020 size=1839c8h (1587656) map
+I (573) esp_image: segment 5: paddr=002339f0 vaddr=4ff20598 size=15188h ( 86408) load
+I (601) esp_image: segment 6: paddr=00248b80 vaddr=4ff35780 size=036e8h ( 14056) load
+I (610) esp_image: segment 7: paddr=0024c270 vaddr=50108080 size=00020h (    32) load
+I (622) boot: Loaded app from partition at offset 0x20000
+I (625) boot: Set actual ota_seq=1 in otadata[0]
+I (626) boot: Disabling RNG early entropy source...
+W (648) pmu_pvt: blk_version is less than 2, pvt auto dbias init not supported in efuse.
+I (652) cpu_start: Multicore app
+I (690) cpu_start: GPIO 38 and 37 are used as console UART I/O pins
+I (692) cpu_start: Pro cpu start user code
+I (693) cpu_start: cpu freq: 400000000 Hz
+I (694) app_init: Application information:
+I (694) app_init: Project name:     solar_os
+I (695) app_init: App version:      4.19.3
+I (696) app_init: Compile time:     Dec 11 2026 18:04:04
+I (697) app_init: ELF file SHA256:  52dfc1340...
+I (697) app_init: ESP-IDF:          5.5.5
+I (698) efuse_init: Min chip rev:     v3.1
+I (698) efuse_init: Max chip rev:     v3.99 
+I (699) efuse_init: Chip rev:         v3.1
+I (700) heap_init: Initializing. RAM available for dynamic allocation:
+I (702) heap_init: At 4FF72E80 len 00048140 (288 KiB): RETENT_RAM
+I (702) heap_init: At 4FFBAFC0 len 00004BF0 (18 KiB): RAM
+I (703) heap_init: At 501080A0 len 00007F60 (31 KiB): RTCRAM
+I (704) heap_init: At 30100BC0 len 00001440 (5 KiB): SPM
+W (715) spi_flash: Detected ISSI flash chip but using generic driver. For optimal functionality, enable `SPI_FLASH_SUPPORT_ISSI_CHIP` in menuconfig
+I (720) spi_flash: detected chip: generic
+I (721) spi_flash: flash io: dio
+I (724) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (726) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (743) main_task: Started on CPU0
+I (749) main_task: Calling app_main()
+I (845) solar_os: boot milestone: jobs ready
+I (845) solar_os: boot milestone: starting peripherals
+I (854) qemu_hostfs: host directory mounted at /host
+W (4193) vfs_fat_spiflash: FatFS mount (f_mount) failed with error: "No filesystem detected" [13]. Retrying after format...
+I (4194) vfs_fat_spiflash: Formatting FATFS partition, allocation unit size=4096
+I (4516) vfs_fat_spiflash: Mounting again
+I (4520) flash_storage: mounted flash at /
+I (4996) esp_eth.netif.netif_glue: 52:54:00:12:34:56
+I (4998) esp_eth.netif.netif_glue: ethernet attached to netif
+I (5105) qemu_eth: eth0 attached (QEMU open_eth, DHCP)
+I (5108) qemu_input: input0 attached: HID keyboard, touch, relative mouse
+I (5641) solar_os: boot milestone: peripherals ready
+I (5644) solar_os: boot milestone: status ready
+I (5924) solar_os: boot milestone: shell switch=ok
+I (5925) solar_os: runtime memory: internal free=150696 largest=112640 dma free=114020 largest=112640 psram free=0
+I (6139) esp_netif_handlers: eth ip: 10.0.2.15, mask: 255.255.255.0, gw: 10.0.2.2
+I (6141) qemu_eth: eth0 up: ip 10.0.2.15 gw 10.0.2.2

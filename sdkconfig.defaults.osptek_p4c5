@@ -25,21 +25,26 @@ CONFIG_SPIRAM_SPEED_250M=y
 CONFIG_SPIRAM_MEMTEST=n
 
 # ---- Wi-Fi via the module's ESP32-C5 (esp-hosted over SDIO) ----
-# The C5 runs OSPTek's prebuilt esp-hosted slave FW (v2.12.9, flashed at 0x0).
-# Vendored components/esp_hosted 2.12.9 + esp_wifi_remote 1.6.1 turn the whole
-# esp_wifi_* API into RPCs to that slave (the P4 itself has no radio). Version
-# pinning is deliberate: host and slave esp-hosted protocol must match.
+# The C5 runs esp-hosted slave FW over SDIO (the P4 itself has no radio).
+# Host side: vendored thirdparty/esp_hosted 3.1.0 (see UPSTREAM.md; matches
+# BMDS's thirdparty/esp_hosted 3.1.0). IDF 6.1.1's in-tree esp_wifi (remote/)
+# serves the esp_wifi_* API as RPC through it. The OSPTek factory C5 image is
+# 2.12.9: a 3.x host is back-compatible with 2.x slaves (upstream migration
+# table), so a factory module still links; for an exact 3.1.0/3.1.0 pair,
+# reflash the C5 with a 3.1.0 coprocessor image (e.g. BMDS's built one).
 CONFIG_ESP_WIFI_REMOTE_ENABLED=y
 CONFIG_ESP_WIFI_REMOTE_LIBRARY_HOSTED=y
 CONFIG_SLAVE_IDF_TARGET_ESP32C5=y
-CONFIG_ESP_HOSTED_ENABLED=y
+CONFIG_ESP_HOSTED=y
+CONFIG_ESP_HOSTED_HOST=y
 CONFIG_ESP_HOSTED_CP_TARGET_ESP32C5=y
-# Transport SDIO is the default for P4 host + C5 slave. Slot 1 (GPIO matrix)
-# defaults for IDF_TARGET_ESP32P4 are exactly this module's internal wiring:
-# D0-D3 14-17, CLK 18, CMD 19, RESET 54. Slot 0 (IOMUX 39-44) is the carrier's
-# SD card socket — never switch hosted to it.
-CONFIG_ESP_HOSTED_SDIO_HOST_INTERFACE=y
-CONFIG_ESP_HOSTED_SDIO_CLOCK_FREQ_KHZ=40000
+# First-class 3.1.0 board preset for this carrier: SDIO GPIO ranges lock to
+# the module's internal wiring (D0-D3 14-17, CLK 18, CMD 19, RESET 54).
+# Slot 0 (IOMUX 39-44) is the carrier's SD card socket - never move hosted.
+CONFIG_ESP_HOSTED_P4X_C5_DEV_BOARD_FUNC_BOARD=y
+CONFIG_ESP_HOSTED_HOST_TRANSPORT_BUS_SDIO=y
+CONFIG_ESP_HOSTED_HOST_SDIO_CLK_KHZ=40000
+CONFIG_ESP_HOSTED_HOST_SDIO_BUS_WIDTH_4=y
 
 # Console: UART0 through the J7 debug header (CH343P), like BMDS. The QIO
 # bootloader at DEBUG log level overflows the boot gap on this layout (esp-gbx

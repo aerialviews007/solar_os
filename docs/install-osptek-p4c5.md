@@ -47,7 +47,8 @@ git checkout beta-p4c5
 ```
 
 The P4C5 port lives in `boards/manifests/osptek_p4c5.toml` + PlatformIO env
-`osptek_p4c5`. Vendored: `esp_hosted` 2.12.9 + `esp_wifi_remote` 1.6.1
+`osptek_p4c5`. Vendored: `thirdparty/esp_hosted` 3.1.0 (esp_wifi_remote is in-tree in
+IDF 6.1.1 as `components/esp_wifi/remote`; no separate vendoring needed).
 (the C5 Wi-Fi backend), `esp_lcd_tc358762` (display bridge driver).
 
 ## 3. Know the connectors before you plug anything in
@@ -72,9 +73,12 @@ SolarOS runs Wi-Fi by RPC to the C5 via SDIO (P4 side slot 1: CLK 18, CMD 19,
 D0–D3 14–17 — internal to the module, *(bench-verified)*). This requires the C5
 to run an ESP-Hosted **slave** image at flash offset 0x0.
 
-- OSPTek ships the module with a factory image = **ESP-Hosted-MCU v2.12.9** —
-  the exact version this repo's host side expects. **Factory C5 → nothing to
-  do.**
+- OSPTek ships the module with a factory image = **ESP-Hosted-MCU v2.12.9**.
+  This repo's host side is **3.1.0** (aligned with BMDS's thirdparty/esp_hosted
+  3.1.0); a 3.x host is back-compatible with 2.x slaves per the upstream
+  migration table, so a **factory C5 → nothing to do** (a version-warning log
+  line is normal). For an exact 3.1.0/3.1.0 pair, reflash the C5 with a 3.1.0
+  coprocessor image (e.g. BMDS's `coprocessor/esp32c5` build).
 - Only if the C5 is blank/bricked: reflash it via the module's own download
   path — the CH343P's DTR/RTS auto-mux (U10 TS5V330 + SN74CBTLV3257), i.e. the
   **same J7 port**, esptool writing the slave image at `0x0`. Official
@@ -140,7 +144,8 @@ jumper needed on this port.
 ## 7. Test checklist (from the serial shell)
 
 ```text
-wifi status          # esp_hosted link up; expect slave = ESP32-C5 (id 0x17), FW 2.12.9
+wifi status          # esp_hosted link up; expect slave = ESP32-C5 (id 0x17),
+                      # factory FW 2.12.9 against this 3.1.0 host (version warning ok)
 wifi scan            # SSID list over the C5
 wifi connect MYSSID MYKEY
 network status       # sta0 interface with DHCP IP
@@ -174,7 +179,7 @@ display path cannot be exercised there**. Run via `tools-run/run_p4.sh`
 | Console | UART0 460800, via J7 (CH343P) |
 | Flash path | esptool over J7 UART, BOOT-button download mode |
 | C5 SDIO (P4 side) | slot 1: CLK 18, CMD 19, D0–3 = 14,15,16,17 |
-| C5 hosted FW | ESP-Hosted-MCU 2.12.9 at 0x0 (OSPTek factory = match) |
+| Hosted stack | host 3.1.0 (repo) / slave OSPTek factory 2.12.9 at 0x0 (back-compatible pair) |
 | Display I2C | ATTINY 0x45, FT5406 0x38 (SDA GPIO7 / SCL GPIO8 on J6) |
 | Display link | 1 DSI lane @ 600 Mbps, DPI 26 MHz, 800x480 RGB565 |
 | Flash size | 16 MB, `partitions_16mb_single.csv` |

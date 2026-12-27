@@ -61,6 +61,7 @@ CONFIG_PARTITION_TABLE_OFFSET=0xa000
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_qemu_p4.csv"
 
 # SolarOS: QEMU esp32p4 has no SDIO-slave model for a C5 coprocessor; keep the
-# vendored esp_hosted/esp_wifi_remote pair out of QEMU images (eth0 covers net).
+# vendored esp_hosted component out of QEMU images (eth0 covers net). 3.x
+# esp_hosted defaults itself ON, so disable it explicitly.
 # CONFIG_ESP_WIFI_REMOTE_ENABLED is not set
-# CONFIG_ESP_HOSTED_ENABLED is not set
+# CONFIG_ESP_HOSTED is not set
