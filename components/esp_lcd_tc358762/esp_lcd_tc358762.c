@@ -14,6 +14,13 @@
  * Nothing works until the ATTINY has powered the bridge and released its
  * reset line, which is why the power sequence runs before any DSI traffic.
  */
+
+/* MIPI-DSI (esp_lcd_mipi_dsi.h) exists only on DSI-capable SoCs. Keep the
+ * component registration unconditional - PlatformIO's SCons side parses the
+ * CMakeLists naively and mis-arms conditional registrations - and compile
+ * this translation unit out instead. */
+#if CONFIG_SOC_MIPI_DSI_SUPPORTED
+
 #include <stdlib.h>
 #include <string.h>
 
@@ -294,3 +301,5 @@ esp_err_t esp_lcd_new_panel_tc358762(esp_lcd_panel_io_handle_t io,
     ESP_LOGI(TAG, "TC358762 bridge panel ready (ATTINY 0x%02x)", device.device_address);
     return ESP_OK;
 }
+
+#endif  /* CONFIG_SOC_MIPI_DSI_SUPPORTED */
