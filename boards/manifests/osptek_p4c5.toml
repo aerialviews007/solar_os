@@ -115,7 +115,9 @@ baud_rate = "SOLAR_OS_BUS_UART_DEFAULT_BAUD_RATE"
 # Raspberry Pi 7" 800x480 touch display on the rear 15-pin J6 DSI FPC. The
 # TC358762 bridge is powered and reset by the display's own ATTINY over the
 # shared J6 I2C; backlight is the ATTINY PWM (no host GPIO needed). LDO chan 3
-# feeds the MIPI-DSI PHY at 2.5 V.
+# feeds the MIPI-DSI PHY at 2.5 V. NB: the V1.5 schematic reading has +3V3 on
+# the J6 power pad; the display needs 5 V - meter J6 power before first boot
+# and jump VIN_5V from J4 if needed (docs/install-osptek-p4c5.md section 6).
 [[devices]]
 driver = "tc358762"
 name = "display0"
