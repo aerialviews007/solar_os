@@ -3069,11 +3069,11 @@ review = "735d660b34eb44482b03772ef0253fe870a170feaa75aeddaf5f03e05744a076"
 
 [internal.solar_os_expansion_init]
 reason = "Boot populates Core expansion resources and applies the board device configuration."
-review = "5f729bfc5247b445743ac1ce7a06db554d3e3156cc04c85126fe4580348189b5"
+review = "f14c63e02e532491c4f157cfa95301af0cbbd51f72ddab0b43d556aec2262648"
 
 [internal.solar_os_expansion_poll]
 reason = "The Core device loop refreshes expansion status and drains driver events."
-review = "f64e39f41c98aab107a143166b094c6ecdb03baf5d32ff341a25b5b043897dc3"
+review = "050a1c522da33f427467b471365e954544a0169c50e2235b5a02f333b0dc35cd"
 
 [internal.solar_os_gpio_init]
 reason = "Boot initializes GPIO policy and ownership before exposing the I/O service."
@@ -3429,7 +3429,7 @@ review = "ac01412c406b063472dcb4459af247d3f0b78cfb686d33c8142250640fd1ac90"
 
 [internal.solar_os_expansion_init_early]
 reason = "Boot attaches controller-backed board defaults before it configures their input pins."
-review = "0a7bdefcb397faab10ee4ca453b34fb4763c9b0bc8c7ceb2f5c19409fcc23a62"
+review = "a3a98364fd128eee739ad540c52edc228441f8cd55e6e6f2eea8000a948138cf"
 
 [internal.solar_os_messaging_class_detach_all]
 reason = "A native provider atomically closes dispatch before freeing its own instance contexts."
@@ -4277,7 +4277,7 @@ review = "d40f5795da75af98619d06cea82f6adc05ab9773ca4dc15fc7804d9cfbdb2aed"
 
 [internal.solar_os_expansion_unregister_driver]
 reason = "The native driver loader removes its exact private expansion descriptor during package retirement after attached devices and callbacks are gone."
-review = "c29a5505271081be96582b6e4ef2f4b1ea2d7456066695f5e33e79968dd25eb3"
+review = "c110483b582564ef4a2622d3db83515fef6dfd9d7f2e36b66dda975f7dcae5ed"
 
 [internal.solar_os_messaging_settings_clear]
 reason = "Core wipes its private temporary credential form before releasing storage. Public settings operations copy caller-owned records and mask persisted secret values."
@@ -4437,7 +4437,7 @@ review = "30e327a030b51ee71afc98fe8f5f62dcf4d737619a44fb882baf7900ccefa043"
 
 [internal.solar_os_tca8418_attach_profile]
 reason = "Private board-driver entry for installing a factory matrix profile as part of TCA8418 startup. The expansion registry owns device attachment, and an independent keyboard driver supplies its own default profile through keymap.provider_open before activation."
-review = "c908e7a5abaa487271ec00461c68cfa318a3cc4b6833ac6282fc958881daafa8"
+review = "80ca647d4fea684f1bfc49c6d42e12bb87c0ade210d582308867ba83b87256a1"
 
 [internal.solar_os_media_unit_valid]
 reason = "Value validator for the private borrowed media-unit record. It has no firmware caller. Independent RTP consumers validate tracks and parse packets through the shared protocol table."
