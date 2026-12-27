@@ -7,9 +7,12 @@ schema = 1
 # (module-internal: D0-3 14-17, CLK 18, CMD 19, reset 54). The P4 side runs
 # vendored esp_hosted 2.12.9 + esp_wifi_remote 1.6.1 (components/), which serve
 # the esp_wifi_* API by RPC to the C5's pre-flashed slave FW (v2.12.9). The
-# MIPI-DSI panel path (ST7703 4.0" 720x720 on J3 + GT911 touch) is driven by the
-# st7703/gt911 drivers. The QEMU bring-up profile (osptek_p4c5_qemu) carries the
-# emulated panel + Ethernet instead (the emulator has no DSI model, no C5).
+# display is the official Raspberry Pi 7" 800x480 touch display on the rear
+# J6 DSI FPC: an on-board TC358762 DSI-DPI bridge (register init over DSI
+# generic writes) plus an ATTINY at I2C 0x45 for power/backlight, and an
+# FT5406 touch controller at 0x38 on the same I2C. The QEMU bring-up profile
+# (osptek_p4c5_qemu) carries an emulated panel + Ethernet instead (the
+# emulator has no DSI model, no C5).
 #
 # Pin facts: BMDS port of the same carrier (bmds docs/boards/osptek-esp32p4c5.md,
 # V1.5 carrier sheet + esp-gbx bring-up). (unverified) items are not closed
@@ -26,17 +29,17 @@ mcu = "esp32p4"
 platformio_board = "esp32-p4"
 
 [build]
-# Panel: OSPTek 4.0" 720x720 (Sitronix ST7703I, 2-lane MIPI-DSI) on the front
-# 30-pin J3; GT911 touch on the shared I2C. (unverified) which panel module our
-# unit shipped with — the 4.3" 480x800 ST7102 adapter has no driver yet.
+# Display: Raspberry Pi 7" 800x480 (TC358762 DSI-DPI bridge + ATTINY power,
+# FT5406 touch) on the rear 15-pin J6 DSI FPC. One DSI host, one panel: the
+# front J3 ST7703 module stays unattached (driver kept for other boards).
 drivers = [
   "uart_esp_idf",
   "i2c_esp_idf",
   "spi_esp_idf",
   "gpio_esp_idf",
   "pwm_esp_idf",
-  "display_st7703",
-  "pointer_gt911",
+  "display_tc358762",
+  "pointer_ft5406",
 ]
 capabilities = [
   "uart", "i2c", "spi", "wifi",
@@ -47,12 +50,12 @@ capabilities = [
 psram_bytes = 33554432
 
 [defines]
-# Panel geometry (matches the st7703 driver's compiled 720x720 DPI profile).
-SOLAR_OS_BOARD_DISPLAY_CONTROLLER = '"ST7703"'
-SOLAR_OS_BOARD_DISPLAY_WIDTH = "720"
-SOLAR_OS_BOARD_DISPLAY_HEIGHT = "720"
-SOLAR_OS_BOARD_DISPLAY_NATIVE_WIDTH = "720"
-SOLAR_OS_BOARD_DISPLAY_NATIVE_HEIGHT = "720"
+# Panel geometry (matches the tc358762 driver's compiled 800x480 DPI profile).
+SOLAR_OS_BOARD_DISPLAY_CONTROLLER = '"TC358762"'
+SOLAR_OS_BOARD_DISPLAY_WIDTH = "800"
+SOLAR_OS_BOARD_DISPLAY_HEIGHT = "480"
+SOLAR_OS_BOARD_DISPLAY_NATIVE_WIDTH = "800"
+SOLAR_OS_BOARD_DISPLAY_NATIVE_HEIGHT = "480"
 SOLAR_OS_BOARD_DISPLAY_U8G2_ROTATION = "U8G2_R0"
 # Console: carrier J7 3-pin header (S1 towards the P4), P4 UART0, 460800 in
 # the vendor examples.
@@ -63,9 +66,8 @@ SOLAR_OS_BOARD_PIN_KEY = "GPIO_NUM_35"
 SOLAR_OS_BOARD_KEY_ACTIVE_LEVEL = "0"
 SOLAR_OS_BOARD_KEY_PULL_UP = "1"
 SOLAR_OS_BOARD_KEY_PULL_DOWN = "0"
-# Shared I2C on the rear 15-pin J6 "RPi-compatible" DSI FPC: native-MIPI panels
-# only (no TC358762 bridge anywhere on this carrier); the J3 4.0" module's GT911
-# touch answers on this bus.
+# Shared I2C on the rear 15-pin J6 "RPi-compatible" DSI FPC: carries the
+# display's ATTINY power controller (0x45) and FT5406 touch (0x38).
 SOLAR_OS_BOARD_I2C_PORT = "I2C_NUM_0"
 SOLAR_OS_BOARD_PIN_I2C_SDA = "GPIO_NUM_7"
 SOLAR_OS_BOARD_PIN_I2C_SCL = "GPIO_NUM_8"
@@ -110,20 +112,21 @@ tx = 37
 rx = 38
 baud_rate = "SOLAR_OS_BUS_UART_DEFAULT_BAUD_RATE"
 
-# OSPTek 4.0" 720x720 ST7703I module on the front 30-pin J3. Backlight is the
-# SY7200 boost EN (digital only); LDO chan 3 feeds the MIPI-DSI PHY at 2.5 V.
+# Raspberry Pi 7" 800x480 touch display on the rear 15-pin J6 DSI FPC. The
+# TC358762 bridge is powered and reset by the display's own ATTINY over the
+# shared J6 I2C; backlight is the ATTINY PWM (no host GPIO needed). LDO chan 3
+# feeds the MIPI-DSI PHY at 2.5 V.
 [[devices]]
-driver = "st7703"
+driver = "tc358762"
 name = "display0"
-bindings = { reset = 5, bl = 20, ldo = 3 }
+bindings = { i2c = "i2c0", addr = 0x45, ldo = 3 }
 
-# GT911 capacitive touch of the same module, on the shared J6 bus. TP_INT/TP_RST
-# reach the module through 0-ohm links (esp-gbx GPIO table). (unverified) on our
-# unit.
+# FT5406 capacitive touch of the same display, polled on the shared J6 bus
+# (the FPC interrupt line is not needed and its carrier wiring is unverified).
 [[devices]]
-driver = "gt911"
+driver = "ft5406"
 name = "touch0"
-bindings = { i2c = "i2c0", addr = 0x5d, alt_addr = 0x14, irq = 21, reset = 6, rotation = 0 }
+bindings = { i2c = "i2c0", addr = 0x38, rotation = 0 }
 
 [[pins]]
 gpio = 4
@@ -133,12 +136,15 @@ expansion = true
 pwm = true
 [[pins]]
 gpio = 5
-policy = "fixed"
-role = "LCD RST (display0)"
+policy = "free"
+role = "was J3 module LCD RST; unused with the J6 display"
+expansion = true
+pwm = true
 [[pins]]
 gpio = 6
-policy = "fixed"
-role = "TP RST (touch0)"
+policy = "free"
+role = "was J3 module TP RST; unused with the J6 display"
+expansion = true
 [[pins]]
 gpio = 7
 policy = "fixed"
@@ -196,12 +202,15 @@ policy = "fixed"
 role = "C5 esp-hosted SDIO CMD (esp_hosted)"
 [[pins]]
 gpio = 20
-policy = "fixed"
-role = "LCD backlight EN (SY7200 boost, display0)"
+policy = "free"
+role = "was J3 module backlight EN; J6 display backlight is the ATTINY PWM"
+expansion = true
+pwm = true
 [[pins]]
 gpio = 21
-policy = "fixed"
-role = "TP_INT (touch0 wake IRQ)"
+policy = "free"
+role = "was J3 module TP_INT; FT5406 is polled"
+expansion = true
 [[pins]]
 gpio = 22
 policy = "free"

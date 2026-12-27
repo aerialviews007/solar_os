@@ -1018,6 +1018,16 @@ sources = [
 requires = ["esp_driver_gpio"]
 capabilities = ["i2c", "gpio"]
 
+[groups.tc358762]
+label = "TC358762 DSI-DPI display (Raspberry Pi 7\")"
+category = "Expansion hardware"
+members = ["driver_display_tc358762"]
+
+[groups.ft5406]
+label = "FT5406 touch controller"
+category = "Expansion hardware"
+members = ["driver_ft5406"]
+
 [groups.mgc3130]
 label = "MGC3130 3D gesture sensor"
 category = "Expansion hardware"
@@ -3392,6 +3402,28 @@ sources = [
 ]
 requires = ["esp_driver_gpio", "esp_pm"]
 capabilities = ["i2c", "gpio"]
+
+[packages.driver_display_tc358762]
+label = "driver.display-tc358762"
+targets = ["esp32p4"]
+expansion_drivers = ["solar_os_tc358762_expansion_driver"]
+depends = ["service_expansion", "service_resources"]
+sources = ["board/solar_os_board_display_expansion.c", "drivers/tc358762.c", "drivers/solar_os_rgb_panel_buffer.c", "services/solar_os_tc358762_display.c"]
+requires = ["esp_driver_i2c", "esp_lcd", "esp_lcd_tc358762", "esp_hw_support", "u8g2"]
+capabilities = ["gfx", "psram", "expansion_i2c"]
+
+[packages.driver_ft5406]
+label = "driver.ft5406"
+targets = ["esp32", "esp32s3", "esp32p4"]
+expansion_drivers = ["solar_os_ft5406_expansion_driver"]
+depends = ["service_expansion"]
+sources = [
+  "drivers/ft5406.c",
+  "services/solar_os_ft5406.c",
+  "services/solar_os_ft5406_driver.c",
+]
+requires = []
+capabilities = ["i2c", "gfx"]
 
 [packages.driver_mgc3130]
 label = "driver.mgc3130"
