@@ -17,19 +17,22 @@ plus the official Raspberry Pi 7" 800x480 touch display on the rear DSI FPC.
 - A Linux host (other OSes work but udev steps below are Linux-specific).
 - ~3 GB free disk (toolchain + framework download on first build).
 
-## 1. Host setup from scratch
+## 1. Host setup from scratch (Fedora)
 
 ```bash
-# Python + venv (Debian/Ubuntu names; adapt to your distro)
-sudo apt install python3 python3-venv git
+# Packages (dnf; python3-pip stays system-managed but we only pip inside a venv)
+sudo dnf install python3 python3-virtualenv git curl
+
+# PlatformIO Core inside a venv (Fedora blocks system-wide pip installs)
 python3 -m venv ~/.platformio/penv
 ~/.platformio/penv/bin/pip install -U platformio   # Core 6.2.1+
 
-# Serial permissions (fresh hosts have no dialout access by default)
+# Serial permissions: udev rule + dialout group (Fedora's group for /dev/ttyACM*)
 sudo curl -fsSL https://raw.githubusercontent.com/platformio/platformio-core/master/scripts/99-platformio-udev.rules \
   -o /etc/udev/rules.d/99-platformio-udev.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
-# re-login (or plug-replug) so the new group membership applies
+sudo usermod -aG dialout $USER
+# then log out and back in (or plug-replug) so the group applies
 ```
 
 Platform, ESP-IDF, and the RISC-V toolchain are pinned by `platformio.ini` and
